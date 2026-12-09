@@ -37,6 +37,30 @@ describe('Vehicore SDK', () => {
     expect(res.result).toBe('BE 1015-U')
   })
 
+  it('calls OCR odometer endpoint with X-API-Key and multipart image', async () => {
+    let capturedUrl = ''
+    let capturedInit: RequestInit | undefined
+
+    const mockFetch = createMockFetch(async (url, init) => {
+      capturedUrl = url
+      capturedInit = init
+      return new Response(JSON.stringify({ result: '84512 km' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    })
+
+    const client = new Vehicore({ apiKey: 'vc_test_key', fetch: mockFetch })
+    const res = await client.ocr.odometer(new Uint8Array([1, 2, 3]))
+
+    expect(capturedUrl).toBe('https://api.vehicore.pro/api/ocr/odometer')
+    expect(capturedInit?.method).toBe('POST')
+    expect((capturedInit?.headers as Record<string, string>)['X-API-Key']).toBe('vc_test_key')
+    expect(capturedInit?.body).toBeInstanceOf(FormData)
+    expect((capturedInit?.body as FormData).get('image')).toBeTruthy()
+    expect(res.result).toBe('84512 km')
+  })
+
   it('calls damage recognition with userLanguage and format', async () => {
     let capturedForm: FormData | undefined
     const mockFetch = createMockFetch(async (_url, init) => {

@@ -18,6 +18,7 @@ import type {
   NormalizeResponse,
   NormalizeSelectDataInput,
   NormalizeTextInput,
+  OcrOdometerResponse,
   OcrPlateResponse,
   OcrVinResponse,
   RequestOptions,
@@ -36,6 +37,7 @@ export class Vehicore {
     health: (options?: RequestOptions) => Promise<HealthResponse>
     plate: (image: BinaryInput, options?: RequestOptions) => Promise<OcrPlateResponse>
     vin: (image: BinaryInput, options?: RequestOptions) => Promise<OcrVinResponse>
+    odometer: (image: BinaryInput, options?: RequestOptions) => Promise<OcrOdometerResponse>
   }
 
   readonly damage: {
@@ -122,6 +124,11 @@ export class Vehicore {
         const form = new FormData()
         appendBinaryField(form, 'image', image, 'vin.jpg')
         return this.http.requestJson('POST', '/api/ocr/vin', { body: form, options: opt })
+      },
+      odometer: (image, opt) => {
+        const form = new FormData()
+        appendBinaryField(form, 'image', image, 'odometer.jpg')
+        return this.http.requestJson('POST', '/api/ocr/odometer', { body: form, options: opt })
       },
     }
 

@@ -58,13 +58,14 @@ const vehicore = new Vehicore({
 
 ## API Examples
 
-### 1. License Plate & VIN OCR
+### 1. License Plate, VIN & Odometer OCR
 
-Extract registration plates and Vehicle Identification Numbers (VINs) from unconstrained vehicle photos without client-side cropping.
+Extract registration plates, Vehicle Identification Numbers (VINs), and dashboard odometer mileage readings from unconstrained vehicle photos without client-side cropping.
 
 ```typescript
 const plate = await vehicore.ocr.plate(readFileSync('./plate.jpg'))
 const vin = await vehicore.ocr.vin(readFileSync('./windshield-vin.jpg'))
+const odometer = await vehicore.ocr.odometer(readFileSync('./odometer.jpg'))
 ```
 
 ### 2. Exterior Damage Recognition

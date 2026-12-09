@@ -53,6 +53,11 @@ export interface OcrVinResponse {
   [key: string]: unknown
 }
 
+export interface OcrOdometerResponse {
+  result: string
+  [key: string]: unknown
+}
+
 export interface DamageBoundingBox {
   ymin: number
   xmin: number
