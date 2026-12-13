@@ -107,6 +107,8 @@ const fromUrl = await vehicore.classify.fromUrl('clip', 'https://example.com/car
 })
 ```
 
+See the [vehicle photo intake guide](https://vehicore.pro/blog/automated-intake-sorting-image-quality-automotive-ai) for an example of sorting vehicle photos, dashboards, and documents before review.
+
 ### 5. GDPR Anonymization (Plates & Faces)
 
 Automatically detect and blur European/international license plates and human faces before publishing vehicle photos.
