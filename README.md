@@ -201,6 +201,45 @@ try {
 
 ---
 
+## New Modules (v0.2.0)
+
+### Defraud Images (`POST /api/defraud/images`)
+
+```ts
+const fraud = await vehicore.defraud.images({
+  images: [photoBuffer],
+  lossDate: '2026-12-16',
+  firstRegistrationDate: '2021-05-14',
+})
+console.log(fraud.riskLevel, fraud.images[0]?.dHash, fraud.images[0]?.flags)
+```
+
+### Vehicle Decode & Selection (`POST /api/vehicle/decode`, `GET /api/vehicle/selection`)
+
+```ts
+// Decode by VIN, NL RDW plate, or German KBA HSN/TSN
+const decoded = await vehicore.vehicle.decode({ plate: 'K-001-BB', country: 'NL' })
+const kba = await vehicore.vehicle.decode({ hsn: '0005', tsn: 'CVF', country: 'DE' })
+
+// Cascading catalog selection
+const selection = await vehicore.vehicle.selection({ make: 'bmw', year: 2020 })
+```
+
+### Odometer OCR & Market Valuation Summary
+
+```ts
+const odo = await vehicore.ocr.odometer(dashboardPhoto)
+const market = await vehicore.valuation.marketSummary({
+  brand: 'AUDI',
+  model: 'A1',
+  country: 'italy',
+  year: 2021,
+})
+console.log(odo.mileage, market.priceCorridor)
+```
+
+---
+
 ## Contributing & Development
 
 ```bash

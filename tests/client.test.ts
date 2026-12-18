@@ -157,4 +157,60 @@ describe('Vehicore SDK', () => {
     expect(res.status).toBe('ok')
     expect(capturedHeaders['X-API-Key']).toBeUndefined()
   })
+
+  it('sends multipart images and dates to POST /api/defraud/images', async () => {
+    let capturedUrl = ''
+    let capturedForm: FormData | undefined
+    const mockFetch = createMockFetch(async (url, init) => {
+      capturedUrl = url
+      capturedForm = init?.body as FormData
+      return new Response(
+        JSON.stringify({ riskLevel: 'low', images: [{ filename: 'image-1.jpg', sha256: 'abc', dHash: '1234567890abcdef', flags: [] }] }),
+        { status: 200 }
+      )
+    })
+
+    const client = new Vehicore({ apiKey: 'vc_test_key', fetch: mockFetch })
+    const res = await client.defraud.images({
+      images: [new Uint8Array([1, 2, 3])],
+      lossDate: '2026-12-16',
+    })
+
+    expect(capturedUrl).toBe('https://api.vehicore.pro/api/defraud/images')
+    expect(capturedForm?.get('lossDate')).toBe('2026-12-16')
+    expect(res.images[0]?.dHash).toBe('1234567890abcdef')
+  })
+
+  it('calls POST /api/vehicle/decode and GET /api/vehicle/selection', async () => {
+    const urls: string[] = []
+    const mockFetch = createMockFetch(async url => {
+      urls.push(url)
+      return new Response(JSON.stringify({ sources: ['rdw_nl'], confidence: 'high', vehicle: { make: 'AUDI' }, specs: {} }), {
+        status: 200,
+      })
+    })
+
+    const client = new Vehicore({ apiKey: 'vc_test_key', fetch: mockFetch })
+    await client.vehicle.decode({ plate: 'R216VJ', country: 'NL' })
+    await client.vehicle.selection({ make: 'bmw', year: 2020 })
+
+    expect(urls[0]).toBe('https://api.vehicore.pro/api/vehicle/decode')
+    expect(urls[1]).toBe('https://api.vehicore.pro/api/vehicle/selection?make=bmw&year=2020')
+  })
+
+  it('calls POST /api/valuation/market-summary', async () => {
+    let capturedUrl = ''
+    const mockFetch = createMockFetch(async url => {
+      capturedUrl = url
+      return new Response(JSON.stringify({ priceCorridor: { p25: 19900, median: 21990, p75: 23900 } }), {
+        status: 200,
+      })
+    })
+
+    const client = new Vehicore({ apiKey: 'vc_test_key', fetch: mockFetch })
+    const res = await client.valuation.marketSummary({ brand: 'AUDI', model: 'A1', country: 'italy', year: 2021 })
+
+    expect(capturedUrl).toBe('https://api.vehicore.pro/api/valuation/market-summary')
+    expect(res.priceCorridor?.median).toBe(21990)
+  })
 })

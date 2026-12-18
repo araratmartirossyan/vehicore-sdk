@@ -12,6 +12,8 @@ import type {
   ClassificationModel,
   DamageAnalysisOptions,
   DamageAnalysisResponse,
+  DefraudImagesInput,
+  DefraudImagesResponse,
   HealthResponse,
   ImageClassificationOptions,
   ImageClassificationResponse,
@@ -22,8 +24,13 @@ import type {
   OcrPlateResponse,
   OcrVinResponse,
   RequestOptions,
+  ValuationMarketSummaryResponse,
   ValuationPriceChangeInput,
   ValuationResponse,
+  VehicleDecodeInput,
+  VehicleDecodeResponse,
+  VehicleSelectionQuery,
+  VehicleSelectionResponse,
   VehicoreClientOptions,
 } from './types'
 
@@ -97,6 +104,10 @@ export class Vehicore {
       input: ValuationPriceChangeInput,
       options?: RequestOptions
     ) => Promise<ValuationResponse>
+    marketSummary: (
+      input: ValuationPriceChangeInput,
+      options?: RequestOptions
+    ) => Promise<ValuationMarketSummaryResponse>
   }
 
   readonly renders: {
@@ -107,6 +118,20 @@ export class Vehicore {
     health: (options?: RequestOptions) => Promise<HealthResponse>
     standardize: (input: ClaimStandardizeInput, options?: RequestOptions) => Promise<ClaimResponse>
     process: (input: ClaimProcessInput, options?: RequestOptions) => Promise<ClaimResponse>
+  }
+
+  readonly defraud: {
+    health: (options?: RequestOptions) => Promise<HealthResponse>
+    images: (input: DefraudImagesInput, options?: RequestOptions) => Promise<DefraudImagesResponse>
+  }
+
+  readonly vehicle: {
+    health: (options?: RequestOptions) => Promise<HealthResponse>
+    decode: (input: VehicleDecodeInput, options?: RequestOptions) => Promise<VehicleDecodeResponse>
+    selection: (
+      query?: VehicleSelectionQuery,
+      options?: RequestOptions
+    ) => Promise<VehicleSelectionResponse>
   }
 
   constructor(options: VehicoreClientOptions) {
@@ -251,6 +276,12 @@ export class Vehicore {
           body: JSON.stringify(input),
           options: opt,
         }),
+      marketSummary: (input, opt) =>
+        this.http.requestJson('POST', '/api/valuation/market-summary', {
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(input),
+          options: opt,
+        }),
     }
 
     this.renders = {
@@ -303,6 +334,62 @@ export class Vehicore {
           options: opt,
         })
       },
+    }
+
+    this.defraud = {
+      health: opt =>
+        this.http.requestJson('GET', '/api/defraud/health', {
+          includeApiKey: false,
+          options: opt,
+        }),
+      images: (input, opt) => {
+        const form = new FormData()
+        input.images.forEach((img, idx) =>
+          appendBinaryField(form, 'images', img, `image-${idx + 1}.jpg`)
+        )
+        if (input.lossDate) form.append('lossDate', input.lossDate)
+        if (input.firstRegistrationDate) {
+          form.append('firstRegistrationDate', input.firstRegistrationDate)
+        }
+        if (input.referenceHashes?.length) {
+          form.append('referenceHashes', JSON.stringify(input.referenceHashes))
+        }
+        return this.http.requestJson('POST', '/api/defraud/images', {
+          body: form,
+          options: opt,
+        })
+      },
+    }
+
+    this.vehicle = {
+      health: opt =>
+        this.http.requestJson('GET', '/api/vehicle/health', {
+          includeApiKey: false,
+          options: opt,
+        }),
+      decode: (input, opt) =>
+        this.http.requestJson('POST', '/api/vehicle/decode', {
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(input),
+          options: opt,
+        }),
+      selection: (query, opt) =>
+        this.http.requestJson('GET', '/api/vehicle/selection', {
+          query: query
+            ? {
+                country: query.country,
+                make: query.make,
+                model: query.model,
+                year: query.year,
+                bodyType: query.bodyType,
+                combustion: query.combustion,
+                gearbox: query.gearbox,
+                traction: query.traction,
+                limit: query.limit,
+              }
+            : undefined,
+          options: opt,
+        }),
     }
   }
 }

@@ -164,13 +164,43 @@ export interface NormalizeResponse {
 }
 
 export interface ValuationPriceChangeInput {
+  brand?: string
   make?: string
   model?: string
   year?: number
   country?: string
+  combustion?: string
   fuel?: string
   gearbox?: string
   mileage?: number
+  [key: string]: unknown
+}
+
+export interface ValuationMarketSummaryResponse {
+  vehicle?: {
+    make?: string
+    model?: string
+    year?: number
+    country?: string
+    currency?: string
+    sampleSize?: number
+    [key: string]: unknown
+  }
+  priceCorridor?: {
+    min?: number
+    p25?: number
+    median?: number
+    average?: number
+    p75?: number
+    max?: number
+    estimatedForMileage?: number
+  }
+  liquidity?: {
+    activeCount?: number
+    soldCount?: number
+    avgDaysToSell?: number
+    [key: string]: unknown
+  }
   [key: string]: unknown
 }
 
@@ -220,5 +250,101 @@ export interface ClaimProcessInput {
 }
 
 export interface ClaimResponse {
+  [key: string]: unknown
+}
+
+export interface DefraudImagesInput {
+  /** 1 to 20 claim or intake images */
+  images: BinaryInput[]
+  /** Reported loss/accident date (YYYY-MM-DD) */
+  lossDate?: string
+  /** Vehicle first registration date (YYYY-MM-DD) */
+  firstRegistrationDate?: string
+  /** Optional prior sha256 or 16-char 64-bit dHash values to match against */
+  referenceHashes?: string[]
+}
+
+export interface DefraudFlag {
+  code: string
+  severity: 'low' | 'medium' | 'high' | string
+  detail: string
+}
+
+export interface DefraudImageAnalysis {
+  filename: string
+  sha256: string
+  dHash: string
+  exif?: Record<string, unknown>
+  flags: DefraudFlag[]
+  [key: string]: unknown
+}
+
+export interface DefraudImagesResponse {
+  riskLevel?: 'low' | 'medium' | 'high' | string
+  summary?: {
+    totalImages?: number
+    flaggedImages?: number
+    duplicatePairs?: number
+  }
+  images: DefraudImageAnalysis[]
+  [key: string]: unknown
+}
+
+export interface VehicleDecodeInput {
+  /** 17-character ISO 3779 VIN */
+  vin?: string
+  /** License plate (auto-queries Dutch RDW for NL plates) */
+  plate?: string
+  /** German KBA 4-digit manufacturer code (Fahrzeugschein field 2.1) */
+  hsn?: string
+  /** German KBA 3-char type code (Fahrzeugschein field 2.2) */
+  tsn?: string
+  /** ISO country code (e.g. 'DE', 'NL', 'FR') */
+  country?: string
+  /** Include Vehicore catalog enrichment (default true) */
+  includeCatalog?: boolean
+}
+
+export interface VehicleDecodeResponse {
+  sources: string[]
+  confidence: 'high' | 'medium' | 'low'
+  vehicle: Record<string, unknown>
+  specs: Record<string, unknown>
+  catalog?: {
+    matched: boolean
+    totalSampled: number
+    versions: string[]
+    equipment: Array<{ name: string; count: number; share: number; tier: 'standard' | 'optional' }>
+  }
+  [key: string]: unknown
+}
+
+export interface VehicleSelectionQuery {
+  country?: string
+  make?: string
+  model?: string
+  year?: number
+  bodyType?: string
+  combustion?: string
+  gearbox?: string
+  traction?: string
+  limit?: number
+}
+
+export interface VehicleSelectionResponse {
+  filters: Record<string, unknown>
+  totalSampled: number
+  options: {
+    makes: string[]
+    models: string[]
+    versions: string[]
+    years: number[]
+    bodyTypes: string[]
+    combustions: string[]
+    gearboxes: string[]
+    tractions: string[]
+  }
+  specs: Record<string, number[]>
+  equipment: Array<{ name: string; count: number; share: number; tier: 'standard' | 'optional' }>
   [key: string]: unknown
 }
