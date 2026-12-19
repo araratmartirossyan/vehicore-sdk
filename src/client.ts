@@ -293,6 +293,7 @@ export class Vehicore {
             model: query.model,
             year: query.year,
             body: query.body,
+            ...(query.angle ? { angle: query.angle } : {}),
           },
           options: opt,
         }),

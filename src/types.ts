@@ -208,12 +208,15 @@ export interface ValuationResponse {
   [key: string]: unknown
 }
 
+export type RenderAngle = 'front' | 'right' | 'front-on' | 'side-left' | 'side-right' | 'rear'
+
 export interface CatalogRendersQuery {
   vehicleType: 'car' | 'van' | 'motorcycle' | string
   make: string
   model: string
   year: number | string
   body?: string
+  angle?: RenderAngle
 }
 
 export interface CatalogRendersResponse {
